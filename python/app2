@@ -1,0 +1,74 @@
+# Function to save student information to the database
+import tkinter as tk
+import ibm_db
+def save_to_database(name, age, grade):
+    try:
+        # Connect to the SQLite database (or create if not exists)
+        connection = sqlite3.connect('student_database.db')
+        cursor = connection.cursor()
+
+        # Create a table if not exists
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS students (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT,
+                age INTEGER,
+                grade TEXT
+            )
+        ''')
+
+        # Insert data into the table
+        cursor.execute('INSERT INTO students (name, age, grade) VALUES (?, ?, ?)', (name, age, grade))
+
+        # Commit the changes and close the connection
+        connection.commit()
+        connection.close()
+
+        messagebox.showinfo("Success", "Student information saved to the database successfully!")
+
+    except Exception as e:
+        messagebox.showerror("Error", f"An error occurred: {str(e)}")
+
+# Function to handle form submission
+def submit_form():
+    name = name_entry.get()
+    age = age_entry.get()
+    grade = grade_entry.get()
+
+    if not name or not age or not grade:
+        messagebox.showwarning("Warning", "Please fill in all fields.")
+        return
+
+    save_to_database(name, age, grade)
+
+    # Clear the form after submission
+    name_entry.delete(0, tk.END)
+    age_entry.delete(0, tk.END)
+    grade_entry.delete(0, tk.END)
+
+# Create the main window
+root = tk.Tk()
+root.title("Student Information Collection")
+
+# Create labels and entry fields
+name_label = tk.Label(root, text="Name:")
+name_label.grid(row=0, column=0, padx=10, pady=10)
+name_entry = tk.Entry(root)
+name_entry.grid(row=0, column=1, padx=10, pady=10)
+
+age_label = tk.Label(root, text="Age:")
+age_label.grid(row=1, column=0, padx=10, pady=10)
+age_entry = tk.Entry(root)
+age_entry.grid(row=1, column=1, padx=10, pady=10)
+
+grade_label = tk.Label(root, text="Grade:")
+grade_label.grid(row=2, column=0, padx=10, pady=10)
+grade_entry = tk.Entry(root)
+grade_entry.grid(row=2, column=1, padx=10, pady=10)
+
+# Create submit button
+submit_button = tk.Button(root, text="Submit", command=submit_form)
+submit_button.grid(row=3, column=0, columnspan=2, pady=10)
+
+# Start the Tkinter event loop
+root.mainloop()
